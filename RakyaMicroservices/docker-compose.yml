@@ -1,0 +1,101 @@
+version: "3.9"
+# ==============================================================================
+# Rakya Fintal Cloud SaaS — Full 5-Microservice + YARP Gateway + 3-UI Mesh
+# Target Cloud Region: AWS Mumbai (ap-south-1) / Azure Central India (DPDP/NHA)
+# ==============================================================================
+
+services:
+  rakya-gateway:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    container_name: rakya-yarp-gateway
+    ports:
+      - "5000:5000"
+    environment:
+      ASPNETCORE_URLS: "http://+:5000"
+      ReverseProxy__Clusters__platformCluster__Destinations__d1__Address: "http://rakya-platform-svc:5171"
+      ReverseProxy__Clusters__patientCluster__Destinations__d1__Address: "http://rakya-patient-svc:5172"
+      ReverseProxy__Clusters__financeCluster__Destinations__d1__Address: "http://fintal-finance-svc:5165"
+      ReverseProxy__Clusters__reportsCluster__Destinations__d1__Address: "http://fintal-reports-svc:5174"
+      ReverseProxy__Clusters__abdmCluster__Destinations__d1__Address: "http://rakya-abdm-svc:5180"
+      ReverseProxy__Clusters__deskUiCluster__Destinations__d1__Address: "http://fintal-desk-ui:3000"
+      ReverseProxy__Clusters__financeUiCluster__Destinations__d1__Address: "http://fintal-finance-ui:3002"
+      ReverseProxy__Clusters__abdmUiCluster__Destinations__d1__Address: "http://rakya-abdm-desk-ui:3001"
+    depends_on:
+      - rakya-platform-svc
+      - rakya-patient-svc
+      - fintal-finance-svc
+      - fintal-reports-svc
+      - rakya-abdm-svc
+
+  rakya-platform-svc:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    container_name: rakya-platform-svc
+    ports:
+      - "5171:5171"
+    environment:
+      ASPNETCORE_URLS: "http://+:5171"
+      ConnectionStrings__PlatformDb: "Server=mysql-india;Port=3306;Database=rakya_platform;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD};"
+
+  rakya-patient-svc:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    container_name: rakya-patient-svc
+    ports:
+      - "5172:5172"
+    environment:
+      ASPNETCORE_URLS: "http://+:5172"
+      ConnectionStrings__PatientsDb: "Server=mysql-india;Port=3306;Database=patients_info;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD};"
+      ConnectionStrings__BillingDb: "Server=mysql-india;Port=3306;Database=fintal_billing;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD};"
+
+  fintal-finance-svc:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    container_name: fintal-finance-svc
+    ports:
+      - "5165:5165"
+    environment:
+      ASPNETCORE_URLS: "http://+:5165"
+      ConnectionStrings__BillingDb: "Server=mysql-india;Port=3306;Database=fintal_billing;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD};"
+      ConnectionStrings__PatientsDb: "Server=mysql-india;Port=3306;Database=patients_info;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD};"
+
+  fintal-reports-svc:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    container_name: fintal-reports-svc
+    ports:
+      - "5174:5174"
+    environment:
+      ASPNETCORE_URLS: "http://+:5174"
+      ConnectionStrings__BillingReadReplica: "Server=mysql-india;Port=3306;Database=fintal_billing;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD};"
+      ConnectionStrings__PlatformDb: "Server=mysql-india;Port=3306;Database=rakya_platform;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD};"
+
+  rakya-abdm-svc:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    container_name: rakya-abdm-svc
+    ports:
+      - "5180:5180"
+    environment:
+      ASPNETCORE_URLS: "http://+:5180"
+      ConnectionStrings__AbdmDb: "Server=mysql-india;Port=3306;Database=rakya_abdm;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD};"
+      AbdmGateway__FintalApiBaseUrl: "http://rakya-gateway:5000/api"
+
+  fintal-desk-ui:
+    image: node:22-alpine
+    container_name: fintal-desk-ui
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:5000/api"
+
+  fintal-finance-ui:
+    image: node:22-alpine
+    container_name: fintal-finance-ui
+    ports:
+      - "3002:3002"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:5000/api"
+
+  rakya-abdm-desk-ui:
+    image: node:22-alpine
+    container_name: rakya-abdm-desk-ui
+    ports:
+      - "3001:3001"
+    environment:
+      NEXT_PUBLIC_ABDM_API_URL: "http://localhost:5000/api"

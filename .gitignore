@@ -1,0 +1,34 @@
+# Allowlist only the Fintal Cloud SaaS monorepo folders inside Rakya_30
+/*
+!/.gitignore
+!/README.md
+!/Fintal/
+!/RakyaMicroservices/
+!/RakyaAbdm/
+
+# Exclude stashed legacy v1 experiments
+Fintal/_stash_v1/
+
+# Build outputs, dependencies & IDE files
+**/node_modules/
+**/.next/
+**/out/
+**/dist/
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/*.user
+**/*.suo
+**/*.log
+**/*_log.txt
+**/npm-debug.log*
+**/tsconfig.tsbuildinfo
+
+# Local environment secrets & certificates
+**/.env
+**/.env.local
+**/.env.*.local
+**/*.pem
+**/*.pfx
+**/*.key

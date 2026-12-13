@@ -6,8 +6,9 @@ A cloud-native, multi-tenant re-architecture of **Fintal** (Indian Hospital Pati
 
 ---
 
-## Documentation
+## Documentation & Database Exports
 - **Complete Walkthrough & SaaS Packages Guide (21 pages, 31 screenshots):** [`Fintal/docs/Fintal_Complete_Flow_And_Packages_Guide.pdf`](Fintal/docs/Fintal_Complete_Flow_And_Packages_Guide.pdf)
+- **Exported MySQL 8.0 Databases (All 5 Isolated SaaS Schemas + Demo Seed & Restore Script):** [`databases/`](databases/) (`01_rakya_platform.sql`, `02_fintal_billing.sql`, `03_rakya_abdm.sql`, `04_nha_abdm_proxy.sql`, `05_patients_info_schema_and_demo.sql`)
 - **Technical Architecture & Requirements:** [`Fintal/docs/requirements/`](Fintal/docs/requirements/)
 - **Front-Desk User Manual & Architecture PDFs:** [`Fintal/docs/Fintal_SaaS_User_Manual.pdf`](Fintal/docs/Fintal_SaaS_User_Manual.pdf) • [`Fintal/docs/Fintal_SaaS_Technical_Architecture.pdf`](Fintal/docs/Fintal_SaaS_Technical_Architecture.pdf)
 
